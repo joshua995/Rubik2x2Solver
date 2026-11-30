@@ -1,4 +1,4 @@
-// gcc -O3 -march=native -flto -DNDEBUG cube.c -o cube
+// gcc -O3 -march=native -flto -DNDEBUG cubeLookupFileGenerator.c -o cube
 
 #include <inttypes.h>
 #include <stdint.h>
@@ -116,7 +116,7 @@
 static const uint8_t ORIENT_PLUS2[4] = {2, 0, 1, 0};
 static const uint8_t ORIENT_PLUS1[4] = {1, 2, 0, 0};
 
-uint64_t cube = 0b0000010100111001011101110000000000000000;
+static uint64_t cube = 0b0000010100111001011101110000000000000000;
 
 typedef struct StateStruct {
   uint64_t cube;
@@ -124,23 +124,26 @@ typedef struct StateStruct {
 } State;
 
 // State stored in primitive arrays
-State stateQueue[MAX_SIZE];
+static State stateQueue[MAX_SIZE];
 
-uint32_t stateQueueHead = 0;
-uint32_t stateQueueTail = 0;
+static uint32_t stateQueueHead = 0;
+static uint32_t stateQueueTail = 0;
 
-uint64_t cubeHashTable[HASH_SIZE];
+static uint64_t cubeHashTable[HASH_SIZE];
 
-uint64_t hash64(uint64_t x) {
-  x ^= x >> 30;
-  x *= 0xbf58476d1ce4e5b9ULL;
-  x ^= x >> 27;
-  x *= 0x94d049bb133111ebULL;
-  x ^= x >> 31;
+static uint64_t hash64(uint64_t x) {
+  // x ^= x >> 30;
+  // x *= 0xbf58476d1ce4e5b9ULL;
+  // x ^= x >> 27;
+  // x *= 0x94d049bb133111ebULL;
+  // x ^= x >> 31;
+  x ^= x >> 23;
+  x *= 0x2127599bf4325c37ULL;
+  x ^= x >> 47;
   return x;
 }
 
-uint8_t hashsetInsert(uint64_t cube) {
+static uint8_t hashsetInsert(uint64_t cube) {
   uint64_t i = hash64(cube) & HASH_MASK;
 
   while (cubeHashTable[i] != 0) {
@@ -154,7 +157,7 @@ uint8_t hashsetInsert(uint64_t cube) {
   return 1;
 }
 
-void U() {
+static void U() {
   cube = (((cube & CLEAR_U_CORNERS) | ((((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) >> 3) & 0b000111111111) |
                                         ((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) << 9) & 0b111000000000))
                                        << (PERM_OFFSET + 12))) &
@@ -162,7 +165,7 @@ void U() {
          ((((((cube >> 8) & 0b11111111) >> 2) & 0b00111111) | ((((cube >> 8) & 0b11111111) << 6) & 0b11000000)) << 8);
 }
 
-void Ui() {
+static void Ui() {
   cube = (((cube & CLEAR_U_CORNERS) | ((((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) << 3) & 0b111111111000) |
                                         ((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) >> 9) & 0b000000000111))
                                        << (PERM_OFFSET + 12))) &
@@ -170,7 +173,7 @@ void Ui() {
          ((((((cube >> 8) & 0b11111111) << 2) & 0b11111100) | ((((cube >> 8) & 0b11111111) >> 6) & 0b00000011)) << 8);
 }
 
-void U2() {
+static void U2() {
   cube = (cube & CLEAR_U_CORNERS & CLEAR_U_CORNERS_O) |
          ((((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) << 6) & 0b111111000000) |
            ((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) >> 6) & 0b000000111111))
@@ -178,7 +181,7 @@ void U2() {
          ((((((cube >> 8) & 0b11111111) << 4) & 0b11110000) | ((((cube >> 8) & 0b11111111) >> 4) & 0b00001111)) << 8);
 }
 
-void D() {
+static void D() {
   cube = (((cube & CLEAR_D_CORNERS) | ((((((cube >> PERM_OFFSET) & 0b111111111111) >> 3) & 0b000111111111) |
                                         ((((cube >> PERM_OFFSET) & 0b111111111111) << 9) & 0b111000000000))
                                        << PERM_OFFSET)) &
@@ -186,7 +189,7 @@ void D() {
          ((((cube & 0b11111111) >> 2) & 0b00111111) | (((cube & 0b11111111) << 6) & 0b11000000));
 }
 
-void Di() {
+static void Di() {
   cube = (((cube & CLEAR_D_CORNERS) | ((((((cube >> PERM_OFFSET) & 0b111111111111) << 3) & 0b111111111000) |
                                         ((((cube >> PERM_OFFSET) & 0b111111111111) >> 9) & 0b000000000111))
                                        << PERM_OFFSET)) &
@@ -194,7 +197,7 @@ void Di() {
          ((((cube & 0b11111111) << 2) & 0b11111100) | (((cube & 0b11111111) >> 6) & 0b00000011));
 }
 
-void D2() {
+static void D2() {
   cube = (cube & CLEAR_D_CORNERS & CLEAR_D_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & 0b111111111111) << 6) & 0b111111000000) |
            ((((cube >> PERM_OFFSET) & 0b111111111111) >> 6) & 0b000000111111))
@@ -202,7 +205,7 @@ void D2() {
          ((((cube & 0b11111111) << 4) & 0b11110000) | (((cube & 0b11111111) >> 4) & 0b00001111));
 }
 
-void R() {
+static void R() {
   cube = (cube & CLEAR_R_CORNERS & CLEAR_R_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 15) & 0b000000000000000000111000) |
            ((((cube >> PERM_OFFSET) & R_CORNER_MASK) << 3) & 0b000111000000000111000000) |
@@ -219,7 +222,7 @@ void R() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DFR_OFFSET_O) & 3] << DFR_OFFSET_O);
 }
 
-void Ri() {
+static void Ri() {
   cube = (cube & CLEAR_R_CORNERS & CLEAR_R_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 9) & 0b000000000000000111000000) |
            ((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 3) & 0b000000111000000000111000) |
@@ -236,7 +239,7 @@ void Ri() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DFR_OFFSET_O) & 3] << DFR_OFFSET_O);
 }
 
-void R2() {
+static void R2() {
   cube =
       (cube & CLEAR_R_CORNERS & CLEAR_R_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 12) & 0b000000000000000111111000) |
@@ -245,7 +248,7 @@ void R2() {
       ((((cube & R_CORNER_O_MASK) << 8) & 0b0011110000000000) | (((cube & R_CORNER_O_MASK) >> 8) & 0b0000000000111100));
 }
 
-void L() {
+static void L() {
   cube = ((cube & CLEAR_L_CORNERS & CLEAR_L_CORNERS_O) |
           ((((((cube >> PERM_OFFSET) & L_CORNER_MASK) >> 9) & 0b000000000111000000000111) |
             ((((cube >> PERM_OFFSET) & L_CORNER_MASK) << 21) & 0b111000000000000000000000) |
@@ -261,7 +264,7 @@ void L() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DBL_OFFSET_O) & 3] << DBL_OFFSET_O);
 }
 
-void Li() {
+static void Li() {
   cube =
       (cube & CLEAR_L_CORNERS & CLEAR_L_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & L_CORNER_MASK) << 9) & 0b111000000000111000000000) |
@@ -277,7 +280,7 @@ void Li() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DBL_OFFSET_O) & 3] << DBL_OFFSET_O);
 }
 
-void L2() {
+static void L2() {
   cube =
       (cube & CLEAR_L_CORNERS & CLEAR_L_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & L_CORNER_MASK) >> 12) & 0b000000000000111000000111) |
@@ -286,7 +289,7 @@ void L2() {
       ((((cube & L_CORNER_O_MASK) >> 8) & 0b0000000011000011) | (((cube & L_CORNER_O_MASK) << 8) & 0b1100001100000000));
 }
 
-void F() {
+static void F() {
   cube = ((cube & CLEAR_F_CORNERS & CLEAR_F_CORNERS_O) |
           ((((((cube >> PERM_OFFSET) & F_CORNER_MASK) << 3) & 0b000000111111111000000000) |
             ((((cube >> PERM_OFFSET) & F_CORNER_MASK) >> 9) & 0b000000000000000111000000))
@@ -301,7 +304,7 @@ void F() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DLF_OFFSET_O) & 3] << DLF_OFFSET_O);
 }
 
-void Fi() {
+static void Fi() {
   cube = ((cube & CLEAR_F_CORNERS & CLEAR_F_CORNERS_O) |
           ((((((cube >> PERM_OFFSET) & F_CORNER_MASK) >> 3) & 0b000000000111111111000000) |
             ((((cube >> PERM_OFFSET) & F_CORNER_MASK) << 9) & 0b000000111000000000000000))
@@ -316,7 +319,7 @@ void Fi() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DLF_OFFSET_O) & 3] << DLF_OFFSET_O);
 }
 
-void F2() {
+static void F2() {
   cube =
       (cube & CLEAR_F_CORNERS & CLEAR_F_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & F_CORNER_MASK) >> 6) & 0b000000000000111111000000) |
@@ -325,7 +328,7 @@ void F2() {
       ((((cube & F_CORNER_O_MASK) >> 4) & 0b0000000011110000) | (((cube & F_CORNER_O_MASK) << 4) & 0b00111100000000));
 }
 
-void B() {
+static void B() {
   cube = (cube & CLEAR_B_CORNERS & CLEAR_B_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & B_CORNER_MASK) << 3) & 0b111000000000000000111000) |
            ((((cube >> PERM_OFFSET) & B_CORNER_MASK) >> 21) & 0b000000000000000000000111) |
@@ -341,7 +344,7 @@ void B() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DRB_OFFSET_O) & 3] << DRB_OFFSET_O);
 }
 
-void Bi() {
+static void Bi() {
   cube = (cube & CLEAR_B_CORNERS & CLEAR_B_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & B_CORNER_MASK) >> 3) & 0b000111000000000000000111) |
            ((((cube >> PERM_OFFSET) & B_CORNER_MASK) << 21) & 0b111000000000000000000000) |
@@ -357,7 +360,7 @@ void Bi() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DRB_OFFSET_O) & 3] << DRB_OFFSET_O);
 }
 
-void B2() {
+static void B2() {
   cube = (cube & CLEAR_B_CORNERS & CLEAR_B_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & B_CORNER_MASK) >> 18) & 0b000000000000000000111111) |
            ((((cube >> PERM_OFFSET) & B_CORNER_MASK) << 18) & 0b111111000000000000000000))
@@ -366,7 +369,7 @@ void B2() {
           (((cube & B_CORNER_O_MASK) << 12) & 0b1111000000000000));
 }
 
-void y() {
+static void y() {
   cube = (cube & CLEAR_U_CORNERS & CLEAR_U_CORNERS_O & CLEAR_D_CORNERS & CLEAR_D_CORNERS_O) |
          ((((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) >> 3) & 0b000111111111) |
            ((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) << 9) & 0b111000000000))
@@ -378,7 +381,7 @@ void y() {
          ((((cube & 0b11111111) << 2) & 0b11111100) | (((cube & 0b11111111) >> 6) & 0b00000011));
 }
 
-void yi() {
+static void yi() {
   cube = (cube & CLEAR_U_CORNERS & CLEAR_U_CORNERS_O & CLEAR_D_CORNERS & CLEAR_D_CORNERS_O) |
          ((((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) << 3) & 0b111111111000) |
            ((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) >> 9) & 0b000000000111))
@@ -390,7 +393,7 @@ void yi() {
          ((((cube & 0b11111111) >> 2) & 0b00111111) | (((cube & 0b11111111) << 6) & 0b11000000));
 }
 
-void y2() {
+static void y2() {
   cube = (cube & CLEAR_U_CORNERS & CLEAR_U_CORNERS_O & CLEAR_D_CORNERS & CLEAR_D_CORNERS_O) |
          ((((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) << 6) & 0b111111000000) |
            ((((cube >> (PERM_OFFSET + 12)) & 0b111111111111) >> 6) & 0b000000111111))
@@ -402,7 +405,7 @@ void y2() {
          ((((cube & 0b11111111) << 4) & 0b11110000) | (((cube & 0b11111111) >> 4) & 0b00001111));
 }
 
-void z() {
+static void z() {
   cube = (cube & CLEAR_F_CORNERS & CLEAR_F_CORNERS_O & CLEAR_B_CORNERS & CLEAR_B_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & F_CORNER_MASK) << 3) & 0b000000111111111000000000) |
            ((((cube >> PERM_OFFSET) & F_CORNER_MASK) >> 9) & 0b000000000000000111000000))
@@ -428,7 +431,7 @@ void z() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DRB_OFFSET_O) & 3] << DRB_OFFSET_O);
 }
 
-void zi() {
+static void zi() {
   cube = (cube & CLEAR_F_CORNERS & CLEAR_F_CORNERS_O & CLEAR_B_CORNERS & CLEAR_B_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & F_CORNER_MASK) >> 3) & 0b000000000111111111000000) |
            ((((cube >> PERM_OFFSET) & F_CORNER_MASK) << 9) & 0b000000111000000000000000))
@@ -454,7 +457,7 @@ void zi() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DRB_OFFSET_O) & 3] << DRB_OFFSET_O);
 }
 
-void z2() {
+static void z2() {
   cube = (cube & CLEAR_F_CORNERS & CLEAR_F_CORNERS_O & CLEAR_B_CORNERS & CLEAR_B_CORNERS_O) |
          ((((((cube >> PERM_OFFSET) & F_CORNER_MASK) >> 6) & 0b000000000000111111000000) |
            ((((cube >> PERM_OFFSET) & F_CORNER_MASK) << 6) & 0b000000111111000000000000))
@@ -468,7 +471,7 @@ void z2() {
           (((cube & B_CORNER_O_MASK) << 12) & 0b1111000000000000));
 }
 
-void x() {
+static void x() {
   cube =
       (cube & CLEAR_R_CORNERS & CLEAR_R_CORNERS_O & CLEAR_L_CORNERS & CLEAR_L_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 15) & 0b000000000000000000111000) |
@@ -496,7 +499,7 @@ void x() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DBL_OFFSET_O) & 3] << DBL_OFFSET_O);
 }
 
-void xi() {
+static void xi() {
   cube =
       (cube & CLEAR_R_CORNERS & CLEAR_R_CORNERS_O & CLEAR_L_CORNERS & CLEAR_L_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 9) & 0b000000000000000111000000) |
@@ -525,7 +528,7 @@ void xi() {
          ((uint64_t)ORIENT_PLUS1[(cube >> DBL_OFFSET_O) & 3] << DBL_OFFSET_O);
 }
 
-void x2() {
+static void x2() {
   cube =
       (cube & CLEAR_R_CORNERS & CLEAR_R_CORNERS_O & CLEAR_L_CORNERS & CLEAR_L_CORNERS_O) |
       ((((((cube >> PERM_OFFSET) & R_CORNER_MASK) >> 12) & 0b000000000000000111111000) |
@@ -539,7 +542,7 @@ void x2() {
       ((((cube & L_CORNER_O_MASK) >> 8) & 0b0000000011000011) | (((cube & L_CORNER_O_MASK) << 8) & 0b1100001100000000));
 }
 
-uint32_t setCanonicalState() {
+static uint32_t setCanonicalState() {
   if (((cube >> PERM_OFFSET >> UFL_OFFSET) & 0b111) == UFL && ((cube >> UFL_OFFSET_O) & 0b11) == ORIENT0) {
     return 0;
   } else if (((cube >> PERM_OFFSET >> UFL_OFFSET) & 0b111) == UFL && ((cube >> UFL_OFFSET_O) & 0b11) == ORIENT1) {
@@ -629,7 +632,7 @@ uint32_t setCanonicalState() {
   return 0;
 }
 
-void updateNewState(uint64_t currentStateMoves, uint8_t currentDepth, uint32_t nextMove, FILE *file) {
+static void updateNewState(uint64_t currentStateMoves, uint8_t currentDepth, uint32_t nextMove, FILE *file) {
   // Store current state before canonicalization
   uint64_t tempCube = cube;
   uint32_t canonMoves = setCanonicalState();
@@ -644,7 +647,7 @@ void updateNewState(uint64_t currentStateMoves, uint8_t currentDepth, uint32_t n
   }
 }
 
-void generateLookupFile(uint64_t cubei, FILE *file) {
+static void generateLookupFile(uint64_t cubei, FILE *file) {
   hashsetInsert(cubei);
   State state = {cubei, 0};
   stateQueue[stateQueueTail++] = state;
