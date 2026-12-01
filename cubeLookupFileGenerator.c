@@ -632,21 +632,21 @@ static uint32_t setCanonicalState() {
   return 0;
 }
 
-static void updateNewState(uint64_t currentStateMoves, uint8_t currentDepth, uint32_t nextMove, FILE *file) {
+static void updateNewState(uint64_t currentStateMovesNDepth, uint8_t currentDepth, uint32_t nextMove, FILE *file) {
   // Store current state before canonicalization
   uint64_t tempCube = cube;
   uint32_t canonMoves = setCanonicalState();
   if (hashsetInsert(cube)) {
-    uint64_t currentMoves = ((currentStateMoves << 5) | nextMove);
+    uint64_t currentMoves = ((currentStateMovesNDepth >> 4) << 5) | nextMove;
     // Also encode the depth for decoding later
     State s = {cube, (currentMoves << 4) | ((currentDepth + 1) & 0b1111)};
-    fprintf(file, "%" PRId64 " %" PRId64 " %d\n", s.cube, s.movesNdepth, canonMoves);
+    fprintf(file, "%" PRIu64 " %" PRIu64 " %d\n", s.cube, s.movesNdepth, canonMoves);
     s.cube = tempCube;
 
     stateQueue[stateQueueTail++] = s;
   }
 }
-
+// BUG lookup file is incorrect
 static void generateLookupFile(uint64_t cubei, FILE *file) {
   hashsetInsert(cubei);
   State state = {cubei, 0};
@@ -730,7 +730,7 @@ int main() {
   clock_gettime(CLOCK_MONOTONIC, &startT);
   // Store solved cube
   State state = {cube, 0};
-  fprintf(file, "%" PRId64 " %d %d\n", state.cube, 0, 0);
+  fprintf(file, "%" PRIu64 " %d %d\n", state.cube, 0, 0);
   generateLookupFile(cube, file);
   fclose(file);
   struct timespec endT;
