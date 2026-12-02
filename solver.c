@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <time.h>
 
-#define MAX_SIZE 3674160
+#define MAX_SIZE 3674166
 
 #define U_MOVE 0
 #define Ui_MOVE 1
@@ -72,12 +72,12 @@
   uint8_t name##corner = (cube >> offset) & 0b111;                                                                     \
   uint8_t name##cornerO = (cube >> offsetO) & 0b11;                                                                    \
   uint8_t name##color##face1 = CORNER_COLORS[name##corner][name##cornerO];                                             \
-  uint8_t name##color##face2 = CORNER_COLORS[name##corner][(name##cornerO + 1) % 3];                                   \
-  uint8_t name##color##face3 = CORNER_COLORS[name##corner][(name##cornerO + 2) % 3]
+  uint8_t name##color##face2 = CORNER_COLORS[name##corner][(name##cornerO + 2) % 3];                                   \
+  uint8_t name##color##face3 = CORNER_COLORS[name##corner][(name##cornerO + 1) % 3]
 
 static const uint8_t CORNER_COLORS[8][3] = {
-    {YELLOW, BLUE, ORANGE}, {YELLOW, ORANGE, GREEN}, {YELLOW, GREEN, RED},   {YELLOW, RED, BLUE},
-    {WHITE, BLUE, RED},     {WHITE, RED, GREEN},     {WHITE, GREEN, ORANGE}, {WHITE, ORANGE, BLUE},
+    {YELLOW, ORANGE, BLUE}, {YELLOW, GREEN, ORANGE}, {YELLOW, RED, GREEN},   {YELLOW, BLUE, RED},
+    {WHITE, RED, BLUE},     {WHITE, GREEN, RED},     {WHITE, ORANGE, GREEN}, {WHITE, BLUE, ORANGE},
 };
 
 typedef struct StateStruct {
@@ -212,6 +212,7 @@ void displayMovesToSolve(uint64_t inputCube) {
 }
 
 int main() {
+  displayCube();
   FILE *file = fopen("lookupFile.txt", "r");
 
   if (file == NULL) {
@@ -220,16 +221,16 @@ int main() {
   }
 
   uint64_t cubeI, movesNDepth;
-  int canonMoves;
+  uint32_t canonMoves;
 
-  while (fscanf(file, "%" SCNu64 " %" SCNu64 " %d", &cubeI, &movesNDepth, &canonMoves) == 3) {
+  while (fscanf(file, "%" SCNu64 " %" SCNu64 " %" SCNu32, &cubeI, &movesNDepth, &canonMoves) == 3) {
     State s = {cubeI, movesNDepth, canonMoves};
     states[stateI++] = s;
   }
 
   fclose(file);
 
-  cube = 89084139526;
+  cube = 293117755392;
   displayMovesToSolve(cube);
 
   // for (int i = 0; i < MAX_SIZE; i++) {
