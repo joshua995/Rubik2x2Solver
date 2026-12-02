@@ -68,19 +68,26 @@
 #define DRB_OFFSET_O 2
 #define DBL_OFFSET_O 0
 
-#define EXTRACT_CORNER(name, offset, offsetO, face1, face2, face3)                                                     \
-  uint8_t name##corner = (cube >> offset) & 0b111;                                                                     \
-  uint8_t name##cornerO = (cube >> offsetO) & 0b11;                                                                    \
-  uint8_t name##color##face1 = CORNER_COLORS[name##corner][name##cornerO];                                             \
-  uint8_t name##color##face2 = CORNER_COLORS[name##corner][(name##cornerO + 2) % 3];                                   \
+#define EXTRACT_CORNER(name, offset, offsetO, face1, face2, face3)                   \
+  uint8_t name##corner = (cube >> offset) & 0b111;                                   \
+  uint8_t name##cornerO = (cube >> offsetO) & 0b11;                                  \
+  uint8_t name##color##face1 = CORNER_COLORS[name##corner][name##cornerO];           \
+  uint8_t name##color##face2 = CORNER_COLORS[name##corner][(name##cornerO + 2) % 3]; \
   uint8_t name##color##face3 = CORNER_COLORS[name##corner][(name##cornerO + 1) % 3]
 
 static const uint8_t CORNER_COLORS[8][3] = {
-    {YELLOW, ORANGE, BLUE}, {YELLOW, GREEN, ORANGE}, {YELLOW, RED, GREEN},   {YELLOW, BLUE, RED},
-    {WHITE, RED, BLUE},     {WHITE, GREEN, RED},     {WHITE, ORANGE, GREEN}, {WHITE, BLUE, ORANGE},
+    {YELLOW, ORANGE, BLUE},
+    {YELLOW, GREEN, ORANGE},
+    {YELLOW, RED, GREEN},
+    {YELLOW, BLUE, RED},
+    {WHITE, RED, BLUE},
+    {WHITE, GREEN, RED},
+    {WHITE, ORANGE, GREEN},
+    {WHITE, BLUE, ORANGE},
 };
 
-typedef struct StateStruct {
+typedef struct StateStruct
+{
   uint64_t cube;
   uint64_t movesNdepth;
   uint32_t canonMoves;
@@ -91,8 +98,13 @@ static uint32_t stateI = 0;
 
 static uint64_t cube = 0b0000010100111001011101110000000000000000;
 
-char *getColor(uint8_t sticker) {
-  switch (sticker) {
+static char userInputCube[24];
+static int currentInputIndex = 0;
+
+char *getColor(uint8_t sticker)
+{
+  switch (sticker)
+  {
   case WHITE:
     return "\x1B[37mW";
   case YELLOW:
@@ -108,7 +120,8 @@ char *getColor(uint8_t sticker) {
   }
 }
 
-void displayCube() {
+void displayCube()
+{
   // Extract corner colors
   EXTRACT_CORNER(ULB, ULB_OFFSET, ULB_OFFSET_O, U, L, B);
   EXTRACT_CORNER(UBR, UBR_OFFSET, UBR_OFFSET_O, U, B, R);
@@ -130,8 +143,10 @@ void displayCube() {
   printf("  %s%s\n", getColor(DBLcolorD), getColor(DRBcolorD));
 }
 
-char *getMoves(uint8_t moveBits) {
-  switch (moveBits) {
+char *getMoves(uint8_t moveBits)
+{
+  switch (moveBits)
+  {
   case U_MOVE:
     return "U";
   case Ui_MOVE:
@@ -189,8 +204,10 @@ char *getMoves(uint8_t moveBits) {
   }
 }
 
-char *getOppositeMoves(uint8_t moveBits) {
-  switch (moveBits) {
+char *getOppositeMoves(uint8_t moveBits)
+{
+  switch (moveBits)
+  {
   case U_MOVE:
     return "U'";
   case Ui_MOVE:
@@ -248,21 +265,26 @@ char *getOppositeMoves(uint8_t moveBits) {
   }
 }
 
-void displayMovesToSolve(uint64_t inputCube) {
-  for (int i = 0; i < MAX_SIZE; i++) {
-    if (states[i].cube == inputCube) {
+void displayMovesToSolve(uint64_t inputCube)
+{
+  for (int i = 0; i < MAX_SIZE; i++)
+  {
+    if (states[i].cube == inputCube)
+    {
       printf("%" PRId64 " %d\n", states[i].movesNdepth, states[i].canonMoves);
       // printf("%s", getMoves(states[i].canonMoves & 0b11111));
       printf("%s", getOppositeMoves(states[i].canonMoves & 0b11111));
       // Two canonicalization moves
-      if (states[i].canonMoves > 26) {
+      if (states[i].canonMoves > 26)
+      {
         // printf(" %s\n", getMoves((states[i].canonMoves >> 5) & 0b11111));
         printf(" %s\n", getOppositeMoves((states[i].canonMoves >> 5) & 0b11111));
       }
       printf("\n");
       uint8_t depth = states[i].movesNdepth & 0b1111;
       uint64_t moves = states[i].movesNdepth >> 4;
-      for (int m; m < depth; m++) {
+      for (int m; m < depth; m++)
+      {
         // printf(" %s\n", getMoves(moves & 0b11111));
         printf(" %s\n", getOppositeMoves(moves & 0b11111));
         moves = moves >> 5;
@@ -272,21 +294,39 @@ void displayMovesToSolve(uint64_t inputCube) {
   }
 }
 
-int main() {
+void displayInputCube()
+{
+  printf("  %c%c\n", userInputCube[0], userInputCube[1]);
+  printf("  %c%c\n", userInputCube[2], userInputCube[3]);
+}
+
+void getUserInput()
+{
+  while (currentInputIndex < 24)
+  {
+    char input;
+
+    printf("\nEnter a character: ");
+    if (scanf(" %c", &input) != 1)
+    {
+      fprintf(stderr, "Input Error");
+    }
+
+    userInputCube[currentInputIndex++] = input;
+    displayInputCube();
+  }
+}
+
+int main()
+{
   displayCube();
 
-  char input;
-
-  printf("Enter a character: ");
-  if (scanf(" %c", &input) != 1) {
-    fprintf(stderr, "Input Error");
-  }
-
-  printf("Input was %c", input);
+  getUserInput();
 
   FILE *file = fopen("lookupFile.txt", "r");
 
-  if (file == NULL) {
+  if (file == NULL)
+  {
     perror("Error opening file");
     return 1;
   }
@@ -294,7 +334,8 @@ int main() {
   uint64_t cubeI, movesNDepth;
   uint32_t canonMoves;
 
-  while (fscanf(file, "%" SCNu64 " %" SCNu64 " %" SCNu32, &cubeI, &movesNDepth, &canonMoves) == 3) {
+  while (fscanf(file, "%" SCNu64 " %" SCNu64 " %" SCNu32, &cubeI, &movesNDepth, &canonMoves) == 3)
+  {
     State s = {cubeI, movesNDepth, canonMoves};
     states[stateI++] = s;
   }
