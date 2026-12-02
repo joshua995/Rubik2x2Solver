@@ -274,6 +274,16 @@ void displayMovesToSolve(uint64_t inputCube) {
 
 int main() {
   displayCube();
+
+  char input;
+
+  printf("Enter a character: ");
+  if (scanf(" %c", &input) != 1) {
+    fprintf(stderr, "Input Error");
+  }
+
+  printf("Input was %c", input);
+
   FILE *file = fopen("lookupFile.txt", "r");
 
   if (file == NULL) {
