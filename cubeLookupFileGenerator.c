@@ -596,11 +596,9 @@ static inline uint32_t setCanonicalState() {
     return (Z2_MOVE << 5) | Y_MOVE;
   } else if (((cube >> PERM_OFFSET >> DLF_OFFSET) & 0b111) == UFL && ((cube >> DLF_OFFSET_O) & 0b11) == ORIENT1) {
     z();
-    // printf("ZZZ\n");
     return Z_MOVE;
   } else if (((cube >> PERM_OFFSET >> DLF_OFFSET) & 0b111) == UFL && ((cube >> DLF_OFFSET_O) & 0b11) == ORIENT2) {
     x();
-    // printf("XXX\n");
     return X_MOVE;
   } else if (((cube >> PERM_OFFSET >> DFR_OFFSET) & 0b111) == UFL && ((cube >> DFR_OFFSET_O) & 0b11) == ORIENT0) {
     z2();
@@ -652,11 +650,6 @@ static inline void updateNewState(uint64_t currentStateMovesNDepth, uint8_t curr
     fprintf(file, "%" PRIu64 " %" PRIu64 " %" PRIu32 "\n", s.cube, s.movesNdepth, canonMoves);
     s.cube = tempCube;
 
-    // Overflow check
-    // if (stateQueueTail > MAX_SIZE) {
-    //   stateQueueTail = 0;
-    // }
-
     stateQueue[stateQueueTail++] = s;
   }
 }
@@ -670,10 +663,6 @@ static inline void generateLookupFile(uint64_t cubei, FILE *file) {
     state = stateQueue[stateQueueHead];
     if ((state.movesNdepth & 0b1111) >= 11) {
       stateQueueHead++;
-
-      if (stateQueueTail > MAX_SIZE) {
-        stateQueueHead = 0;
-      }
       continue;
     }
     cube = state.cube;
