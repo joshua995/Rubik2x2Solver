@@ -189,21 +189,82 @@ char *getMoves(uint8_t moveBits) {
   }
 }
 
+char *getOppositeMoves(uint8_t moveBits) {
+  switch (moveBits) {
+  case U_MOVE:
+    return "U'";
+  case Ui_MOVE:
+    return "U";
+  case U2_MOVE:
+    return "U2";
+  case D_MOVE:
+    return "D'";
+  case Di_MOVE:
+    return "D";
+  case D2_MOVE:
+    return "D2";
+  case R_MOVE:
+    return "R'";
+  case Ri_MOVE:
+    return "R";
+  case R2_MOVE:
+    return "R2";
+  case L_MOVE:
+    return "L'";
+  case Li_MOVE:
+    return "L";
+  case L2_MOVE:
+    return "L2";
+  case F_MOVE:
+    return "F'";
+  case Fi_MOVE:
+    return "F";
+  case F2_MOVE:
+    return "F2";
+  case B_MOVE:
+    return "B'";
+  case Bi_MOVE:
+    return "B";
+  case B2_MOVE:
+    return "B2";
+  case X_MOVE:
+    return "x'";
+  case Xi_MOVE:
+    return "x";
+  case X2_MOVE:
+    return "x2";
+  case Z_MOVE:
+    return "z'";
+  case Zi_MOVE:
+    return "z";
+  case Z2_MOVE:
+    return "z2";
+  case Y_MOVE:
+    return "y'";
+  case Yi_MOVE:
+    return "y";
+  default: // Y2_MOVE
+    return "y2";
+  }
+}
+
 void displayMovesToSolve(uint64_t inputCube) {
-  printf("%" PRId64 "\n", inputCube);
   for (int i = 0; i < MAX_SIZE; i++) {
     if (states[i].cube == inputCube) {
       printf("%" PRId64 " %d\n", states[i].movesNdepth, states[i].canonMoves);
-      printf("%s", getMoves(states[i].canonMoves & 0b11111));
+      // printf("%s", getMoves(states[i].canonMoves & 0b11111));
+      printf("%s", getOppositeMoves(states[i].canonMoves & 0b11111));
       // Two canonicalization moves
       if (states[i].canonMoves > 26) {
-        printf(" %s\n", getMoves((states[i].canonMoves >> 5) & 0b11111));
+        // printf(" %s\n", getMoves((states[i].canonMoves >> 5) & 0b11111));
+        printf(" %s\n", getOppositeMoves((states[i].canonMoves >> 5) & 0b11111));
       }
       printf("\n");
       uint8_t depth = states[i].movesNdepth & 0b1111;
       uint64_t moves = states[i].movesNdepth >> 4;
       for (int m; m < depth; m++) {
-        printf(" %s\n", getMoves(moves & 0b11111));
+        // printf(" %s\n", getMoves(moves & 0b11111));
+        printf(" %s\n", getOppositeMoves(moves & 0b11111));
         moves = moves >> 5;
       }
       break;
@@ -230,12 +291,12 @@ int main() {
 
   fclose(file);
 
-  cube = 293117755392;
+  cube = 973825927334;
   displayMovesToSolve(cube);
-
-  // for (int i = 0; i < MAX_SIZE; i++) {
-  //   printf("%" PRId64 "\n", states[i].cube);
-  // }
   displayCube();
+
+  struct timespec startT;
+  clock_gettime(CLOCK_MONOTONIC, &startT);
+
   return 0;
 }
