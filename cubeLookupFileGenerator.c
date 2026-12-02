@@ -1,5 +1,7 @@
 /*Joshua
 Rubik's 2x2 lookup file generator with god's number of 11 moves
+
+Runtime speed: 38xx milli
 */
 
 // gcc -O3 -march=native -flto -DNDEBUG cubeLookupFileGenerator.c -o cube
